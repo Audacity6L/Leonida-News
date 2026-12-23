@@ -1,4 +1,24 @@
-# Leonida News
+<!-- Banner: save it as assets/banner.png, then remove this line and the last line of this block.
+<p align="center">
+  <img alt="Leonida News" src="assets/banner.png" />
+</p>
+-->
+
+<h1 align="center">Leonida News</h1>
+
+<p align="center">
+  Your police chases in GTA VI's own phone news app (build <code>1.0.2.1</code>).
+</p>
+
+<p align="center">
+  <a href="https://audacity6io.github.io/Audacity-6-Docs/"><img src="https://img.shields.io/badge/Docs-Live%20Site-C66381?style=flat-square" alt="Live Documentation"></a>
+  <a href="https://github.com/Audacity6L/Audacity-6-Modloader"><img src="https://img.shields.io/badge/Modloader-Audacity6-38BDF8?style=flat-square" alt="Audacity6 Modloader"></a>
+  <a href="https://github.com/Audacity6L/Audacity-6-Launcher-Built"><img src="https://img.shields.io/badge/Launcher-Audacity6-D9A3AE?style=flat-square" alt="Audacity6 Launcher"></a>
+  <a href="https://discord.gg/USJFxrpCM4"><img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square" alt="Discord"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-34D399?style=flat-square" alt="GPL-3.0-or-later"></a>
+</p>
+
+---
 
 Your police chases become articles in GTA VI's **own** phone news app. No overlay and no replacement phone: the articles sit between the game's stories, with a photo of the scene.
 
