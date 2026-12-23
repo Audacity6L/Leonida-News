@@ -109,6 +109,8 @@ cargo test
 
 `package.ps1` writes the zip and its checksum to `dist`. The mod is in `mod`, the parts of the Audacity6 SDK it needs are in `sdk`.
 
+Releases are automatic: raise the version in `mod/mod.toml` and `mod/Cargo.toml`, add a section to `CHANGELOG.md`, then push a tag such as `v0.11.0`.
+
 ## Links
 
 Have an idea for an article or a scenario? Tell us on [Discord](https://discord.gg/USJFxrpCM4).
