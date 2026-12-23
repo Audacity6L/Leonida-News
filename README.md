@@ -1,8 +1,6 @@
-<!-- Banner: save it as assets/banner.png, then remove this line and the last line of this block.
 <p align="center">
   <img alt="Leonida News" src="assets/banner.png" />
 </p>
--->
 
 <h1 align="center">Leonida News</h1>
 
