@@ -1,0 +1,54 @@
+[workspace]
+resolver = "3"
+members = ["mod", "sdk/*"]
+default-members = ["mod"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+audacity6-types = { path = "sdk/audacity6-types" }
+audacity6-offsets = { path = "sdk/audacity6-offsets" }
+audacity6-runtime = { path = "sdk/audacity6-runtime" }
+audacity6-natives = { path = "sdk/audacity6-natives" }
+audacity6-sdk = { path = "sdk/audacity6-sdk" }
+audacity6-net = { path = "sdk/audacity6-net" }
+audacity6-modapi = { path = "sdk/audacity6-modapi" }
+thiserror = "2.0.21"
+tracing = "0.1.44"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2.2"
+blake3 = "1.8.7"
+tempfile = "3.27.0"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# This fork: two style lints are let through until the newer code is tidied
+# (tuple-heavy signatures and indexed loops in the translator and GPU side).
+type_complexity = "allow"
+needless_range_loop = "allow"
+chunks_exact_to_as_chunks = "allow"
+sliced_string_as_bytes = "allow"
+collapsible_match = "allow"
+manual_clamp = "allow"
+implicit_saturating_sub = "allow"
+min_max = "allow"
+# Upstream warns on unsafe blocks without a SAFETY comment; eleven blocks in
+# this fork's newer GPU code still lack one.
+undocumented_unsafe_blocks = "allow"
+
+
+# No symbols and no paths of the build machine in the DLL.
+[profile.release]
+lto = "thin"
+strip = true
+debug = false

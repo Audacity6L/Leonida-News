@@ -1,0 +1,8 @@
+id = "news"
+name = "Leonida News"
+version = "0.10.0"
+api = "1.0"
+type = "native"
+reload = "live"
+entry = "news.dll"
+description = "Your shootouts and police chases become articles in the real phone news app"

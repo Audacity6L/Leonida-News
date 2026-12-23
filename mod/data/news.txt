@@ -1,0 +1,490 @@
+# Dynamic news. Press Insert in the game after changing this file.
+# One article per chase, once it is over. The most striking scenario that fits is used.
+# Articles: Title | Text   (~n~~n~ = new paragraph)
+# [also.x]: one of these sentences is added when scenario x fits too. [outcome.x]: how it ended, always added.
+# [weird]: absurd articles that have nothing to do with a scenario. [extra]: an odd detail that is sometimes added.
+# [pool.x]: random words for {x}; {x} stays the same within an article, {x2} is another one. Add pools of your own.
+# Placeholders: {place} {time} {stars} {units} {Units} (start of a sentence) {shots} (several / around 20) {hit} {officers} {bystanders} {cars} {mph} {minutes} {seconds}
+delay_min = 15
+delay_max = 30
+# Percent of the articles that are absurd: 0 to 100
+weird = 40
+# Photos from bodycams, dashcams, police helicopters, security cameras and witnesses: on / off
+photos = on
+# Camera click and flash with every photo: on / off. Replace camera.wav in this folder for a sound of your own.
+flash = on
+
+[drunk_rampage]
+Drunk Driver Plows Through Pedestrians | {place} – Witnesses say the car was swerving long before it left the road. By the time police caught up, {hit} people had been hit.~n~~n~"You could smell the booze from across the street," said a man who had been waiting for his bus.
+{hit} Hit as Drunk Driver Loses Control | {place} – What began as a night of drinking turned into a disaster on the street. A driver believed to be heavily intoxicated struck {hit} people before leading police on a chase.~n~~n~Bars in the area say they do not remember serving anyone.
+Happy Hour Ends in Horror | {place} – {hit} people were hit by a driver who had reportedly ordered "one for the road" six times.~n~~n~A half-finished cocktail was found in the cup holder, umbrella included.
+
+[rampage]
+Car Rampage Leaves {hit} People Hit | {place} – A driver mowed through pedestrians in what police are calling one of the worst traffic crimes of the year. {hit} people were hit.~n~~n~"This was not an accident. You don't have that many accidents in a row," a paramedic said.
+Sidewalk Horror: {hit} Struck by One Driver | {place} – Shoes, shopping bags and a bent stroller were left on the sidewalk after a driver struck {hit} people.~n~~n~The city is once again debating barriers for busy sidewalks. The last proposal failed over the color.
+"They Never Even Braked" | {place} – {hit} people were hit by the same car within minutes. {Units} were sent after the driver.~n~~n~Hospitals in the area asked people with minor injuries to walk it off.
+Driver Blames {animal} After Hitting {hit} | {place} – {hit} people were struck by a car that crossed the sidewalk several times. Over an open window the driver was heard shouting something about {animal}.~n~~n~Experts consider this unlikely.
+
+[officers_down]
+{officers} Officers Down After Clash With Suspect | {place} – {officers} officers were killed in a confrontation with a single suspect. Flags at every station have been lowered to half-mast.~n~~n~"They went to work this morning like on any other day," the police chief said in a brief statement.
+Deadly Day for Police | {place} – A police operation ended in disaster: {officers} officers lost their lives.~n~~n~The police union is calling for heavier vehicles, heavier weapons and a longer lunch break.
+"Send Everyone": {officers} Officers Killed | {place} – The last radio message lasted four seconds. When backup arrived, {officers} officers were dead.~n~~n~A nearby {shop} has been turned into a makeshift command post.
+
+[drunk]
+Drunk and on the Run | {place} – Police were called about a person who could barely stand. Minutes later, {units} were in pursuit.~n~~n~"I've seen people leave my bar in worse shape, but never that fast," said a bartender.
+Suspect in Chase Was Drunk, Police Say | {place} – A suspect who led police on a chase was visibly intoxicated, according to a spokesperson. Several witnesses reported slurred insults and a missing shoe.~n~~n~Police remind the public that coffee does not make you sober.
+Last Call Turns Into Police Chase | {place} – It started with a few drinks and ended with {units}. The suspect reportedly swayed so badly that officers had trouble predicting where they would go next.
+Tipsy Suspect Tries to Bribe Police With {item} | {place} – A heavily intoxicated suspect offered officers {item} in exchange for "five minutes' head start". The offer was declined.~n~~n~A chase followed anyway.
+Drunk Suspect Argues With {animal}, Then Flees | {place} – Callers reported a drunk person in a heated argument with {animal}. When police arrived, only one of the two ran.~n~~n~The other has been questioned.
+
+[on_fire]
+Suspect Catches Fire During Police Chase | {place} – A police chase took a bizarre turn when the suspect caught fire in front of shocked onlookers.~n~~n~"Everybody was filming. Then somebody said maybe we should call someone," one witness said.
+Up in Flames: Chase Ends in Fire Alarm | {place} – Firefighters and police got in each other's way after a wanted suspect was seen burning in the street.~n~~n~What started the fire is still under investigation.
+Burning Suspect Asks Passerby for {snack} | {place} – Witnesses could hardly believe it: a person in flames ran past, chased by police, and still had time to ask for {snack}.~n~~n~Doctors advise against this order of priorities.
+
+[parachute]
+Suspect Takes to the Sky by Parachute | {place} – Officers could only look up as a wanted suspect floated away under a parachute.~n~~n~"We train for a lot of things," a spokesperson said. "Not for that."
+Jump of a Lifetime: Wanted Suspect Parachutes Away | {place} – Beachgoers first took it for a stunt show. In fact, the person hanging from the parachute was being hunted by {units}.~n~~n~Several people applauded.
+Parachutist Lands on Wanted List | {place} – A suspect jumped, police looked up, and a {job} filmed the whole thing.~n~~n~The parachute was reportedly rented and is now two days overdue.
+
+[aircraft]
+Police Chase Takes Off | {place} – A police chase left the ground when the suspect took the controls of an aircraft. Residents reported low passes over their homes.~n~~n~Aviation authorities are investigating. A pilot's license has not turned up.
+Low-Flying Suspect Rattles Neighborhood | {place} – Windows shook and car alarms went off as a wanted suspect flew low over the area with {units} in pursuit.~n~~n~"I thought it was the military. Then I saw how they were flying," a resident said.
+Stolen Flight Serves No Snacks | {place} – A suspect fled by air while {units} followed on the ground, mostly in the wrong direction.~n~~n~On board, police suspect: one person, zero licenses and {item}.
+
+[emergency_vehicle]
+Lights On, Wrong Driver: Emergency Vehicle Stolen | {place} – Drivers dutifully pulled over for the siren. What they did not know: behind the wheel sat the very person police were looking for.~n~~n~Officials would not say whether the keys had been left inside.
+Suspect Flees With Sirens Blaring | {place} – A suspect used a stolen emergency vehicle to cut through traffic, with lights and sirens on. {Units} followed, also with lights and sirens on.~n~~n~"At some point nobody knew who was chasing who," said a taxi driver.
+Fake First Responder Fools Whole Street | {place} – A {job} waved down an emergency vehicle to get help with {animal}. The person at the wheel turned out to be wanted by police.~n~~n~The {job} says the advice was surprisingly good.
+
+[run_over]
+Hit-and-Run: {hit} Pedestrians Struck | {place} – A driver struck {hit} people and kept going. Witnesses gave police a description of the car, most of which was no longer attached to it.~n~~n~Anyone with dashcam footage is asked to come forward.
+{hit} Hurt as Driver Ignores Sidewalk Rules | {place} – {hit} people were hit by a car that treated the sidewalk as an extra lane.~n~~n~"I jumped behind a mailbox. The mailbox didn't make it," said a shaken resident.
+Driver Hits {hit}, Never Stops | {place} – Police went after a driver who had struck {hit} people without stopping once.~n~~n~A lawyer specializing in traffic accidents was at the scene before the ambulance.
+{hit} Hit Outside {shop} | {place} – The line outside a {shop} got shorter in the worst possible way when a car struck {hit} people.~n~~n~The store stayed open and offered a discount.
+
+[massacre]
+{bystanders} Bystanders Killed in Bloodbath | {place} – {bystanders} people who had nothing to do with it lost their lives in an act of senseless violence. Candles and flowers now line the street.~n~~n~Police have not commented on a motive.
+City in Shock After {bystanders} Killings | {place} – Shops closed early and parents picked up their children after {bystanders} people were killed in the open street.~n~~n~The mayor offered thoughts and prayers and will be taking no questions.
+{bystanders} Dead, One Question: Why? | {place} – {bystanders} people were killed on an ordinary day in an ordinary street. A {job} who survived said the shooter had seemed "almost bored".~n~~n~Neighbors have organized a vigil.
+
+[swimming]
+Suspect Swims for It | {place} – When the road ended, the suspect simply kept going: straight into the water, in full clothing. {Units} came to a halt on the shore.~n~~n~Wildlife officers point out that the area is home to alligators.
+Chase Ends Up in the Water | {place} – A police chase went for a swim. The suspect was last seen doing something between front crawl and panic.~n~~n~"Honestly, not bad technique," said a lifeguard.
+Alligators Unimpressed as Suspect Swims Past | {place} – A suspect fled into the water, passing at least two alligators. Neither reacted.~n~~n~"Even they have standards," said a {job}.
+
+[speeding]
+{mph} MPH: Chase Shatters Speed Limits | {place} – A suspect tore through traffic at speeds of up to {mph} mph. Police described the driving as "suicidal at best".~n~~n~Speed cameras along the route have been sent in for repair.
+Driver Hits {mph} MPH Fleeing Police | {place} – A passing car was little more than a blur to most witnesses. Police clocked it at {mph} mph.~n~~n~Videos of the drive already have more views than the city's road safety campaign.
+{mph} MPH With {item} on the Roof | {place} – Police clocked a fleeing car at {mph} mph. According to several witnesses, {item} was on the roof the entire time.~n~~n~Engineers would like to know how it was attached.
+
+[car_hopping]
+{cars} Cars, One Suspect | {place} – A suspect switched vehicles again and again, using {cars} different cars in a single chase.~n~~n~Insurance companies advise drivers to lock their doors at red lights.
+Carjacker Goes Through {cars} Vehicles in One Chase | {place} – "Get out" was all he heard, says one of several drivers who lost their car during a police chase. {cars} vehicles were used in all.~n~~n~Some of them may still be drivable.
+"Mine Still Had {snack} in It" | {place} – {cars} cars changed hands during a single police chase. One owner, a {job}, is mostly upset about losing {snack}.~n~~n~The insurance form has no box for that.
+
+[marathon]
+{minutes}-Minute Chase Keeps City on Edge | {place} – For {minutes} minutes a suspect kept police busy. {Units} took part, and at least one officer reportedly had to stop for gas.~n~~n~Local TV stations interrupted their programs. Ratings were excellent.
+Police Chase Drags On for {minutes} Minutes | {place} – Commuters were stuck for {minutes} minutes while a police chase wound its way through the area.~n~~n~"I missed my shift, my date and my flight," one driver complained.
+Chase Goes {minutes} Minutes, Fans Sell Merch | {place} – After {minutes} minutes the first spectators were standing at the roadside with homemade signs. A {job} sold T-shirts.~n~~n~{Units} were not amused.
+
+[short]
+Shortest Chase of the Year? | {place} – Some chases go on for hours. This one was over after about {seconds} seconds.~n~~n~"I hadn't even finished my doughnut," an officer is said to have remarked over the radio.
+Over Before It Began | {place} – A suspect's attempt to outrun the police lasted roughly {seconds} seconds.~n~~n~Police thanked the suspect for the efficient use of taxpayers' money.
+Suspect Gives It {seconds} Seconds | {place} – It took the suspect about {seconds} seconds to find out that running from the police is harder than it looks.~n~~n~A {job} who wanted to film it was still unlocking the phone.
+
+[motorbike]
+Biker Leads Police on Wild Ride | {place} – Between lanes, across sidewalks, through red lights: a motorcyclist gave police plenty to do. {Units} joined the pursuit.~n~~n~Witnesses disagree on whether a helmet was involved.
+Two Wheels, Too Fast: Police Chase Motorcyclist | {place} – A motorcyclist squeezed through gaps that patrol cars could only dream of.~n~~n~Several side mirrors were left behind on the road.
+Biker Jumps Lights, Curbs and {animal} | {place} – A motorcyclist on the run jumped everything in sight, reportedly including {animal}.~n~~n~The animal is fine and has been given {snack}.
+
+[on_foot]
+Suspect Runs From Police on Foot | {place} – No car, no plan, but good shoes: a suspect tried to shake off police on foot. {Units} were called in.~n~~n~Residents reported trampled flower beds and a broken fence.
+Foot Chase Through Backyards | {place} – Residents looked up from their barbecues as a suspect ran by, followed by several officers at varying speeds.~n~~n~The department has announced additional fitness training.
+Suspect Hides Behind {item}, Briefly | {place} – Fleeing on foot, a suspect tried to hide behind {item}. Officers described the attempt as "sweet".~n~~n~The chase then continued through two gardens and a birthday party.
+
+[five_stars]
+City Under Siege: Massive Manhunt | {place} – Armored vehicles, helicopters, roadblocks: the area looked like a war zone during one of the largest police operations in recent memory.~n~~n~Residents were told to stay indoors and away from windows.
+Every Available Unit: Huge Operation Rocks Area | {place} – Police threw everything they had at a single suspect. {Units} were called in.~n~~n~Taxpayers' groups are already asking what it cost.
+Helicopters, Tanks, One {job} in Slippers | {place} – While {units} took over the whole area, a {job} walked right through the middle of it to buy {snack}.~n~~n~Police call it "the bravest thing we saw all day".
+
+[shooting]
+Shots Fired: Police Seek Witnesses | {place} – {shots} shots were fired in an exchange with police. Passersby ran into doorways and ducked behind parked cars.~n~~n~"At first I thought it was fireworks," a resident said. "Then everybody started screaming."
+Gunfire Sends Residents Running | {place} – Dozens of emergency calls came in at once: {shots} shots, people in panic, broken glass across the road.~n~~n~Anyone who filmed the scene is asked to contact police before posting it.
+Street Closed for Hours After Shootout | {place} – A shootout with police brought traffic to a standstill. According to investigators, {shots} shots were fired.~n~~n~A waitress saw it from up close: "They just kept going, like it was completely normal."
+Shootout Interrupts Wedding | {place} – The couple had just said yes when {shots} shots rang out nearby. The guests, among them a {job}, took cover behind the cake.~n~~n~The cake did not survive.
+
+[night]
+Sirens in the Night Rob Residents of Sleep | {place} – While most people were asleep, {units} were chasing a suspect through the dark.~n~~n~"I have to get up at five," said a resident in a bathrobe. "Do they ever think of that?"
+Overnight Chase Wakes Neighborhood | {place} – Blue lights on bedroom walls, a helicopter over the roof: an overnight police chase kept the area awake.~n~~n~Police apologized for the noise.
+3 a.m. Thoughts, Now With Helicopter | {place} – Residents who were already lying awake got something to look at when a chase passed below their windows.~n~~n~A {job} used the time to finally fix {item}.
+
+[chase]
+Police Chase Leaves Trail of Damage | {place} – A suspect led police on a chase through traffic. {Units} were involved.~n~~n~Witnesses reported rammed cars and pedestrians who had to jump aside.
+Chase Brings Traffic to a Halt | {place} – Several roads were blocked while police pursued a suspect. {Units} took part.~n~~n~Drivers should expect delays.
+"Like Something Out of a Movie" | {place} – With little regard for anyone else on the road, a suspect tried to get away from police.~n~~n~"You only see that kind of thing in movies," a witness said. "And there it usually has better music."
+Police Chase Passes Same {shop} Four Times | {place} – Customers of a {shop} waved the first time, filmed the second and had lost interest by the fourth.~n~~n~{Units} were involved.
+Suspect Uses Turn Signal During Entire Chase | {place} – {Units} pursued a suspect who, according to witnesses, signaled correctly at every single turn.~n~~n~"That's more than my husband does," said a {job}.
+
+[also.drunk]
+The suspect is also believed to have been drunk.
+According to police, alcohol was involved.
+
+[also.officers_down]
+{officers} officers were killed.
+
+[also.run_over]
+{hit} pedestrians were hit along the way.
+Paramedics treated {hit} people who had been hit by the suspect's car.
+
+[also.massacre]
+{bystanders} bystanders lost their lives.
+
+[also.emergency_vehicle]
+At one point the suspect was driving a stolen emergency vehicle.
+
+[also.aircraft]
+Part of the escape took place in the air.
+
+[also.parachute]
+A parachute was also involved, police confirmed.
+
+[also.swimming]
+The suspect was last seen in the water.
+
+[also.speeding]
+Speeds of up to {mph} mph were recorded.
+
+[also.car_hopping]
+The suspect used {cars} different vehicles.
+
+[also.marathon]
+The operation went on for {minutes} minutes.
+
+[also.shooting]
+Investigators counted {shots} shots.
+There was also gunfire: {shots} shots, according to police.
+
+[also.night]
+Many residents were woken by the sirens.
+
+[outcome.escaped]
+Around {time} officers lost sight of the suspect. The search has been called off for now.
+The suspect got away. Police last had eyes on them around {time} and are now reviewing security footage.
+There has been no trace of the suspect since {time}. Do not approach them, call 911 instead.
+The suspect is still at large. Police would not comment on what went wrong.
+
+[outcome.arrested]
+Officers made an arrest around {time}. The suspect asked for a lawyer and a sandwich.
+The handcuffs clicked around {time}. Police say the public is no longer in danger.
+The suspect was taken into custody around {time}. The investigation continues.
+
+[outcome.died]
+The suspect died at the scene around {time}. The use of force will be reviewed as usual.
+For the suspect, help came too late. Death was confirmed around {time}, police said.
+It was over around {time}: the suspect is dead. The road stayed closed for forensic work.
+
+[weird]
+{animal} Joins Police Chase | {place} – Nobody knows where it came from, but {animal} ran alongside a police chase for several blocks.~n~~n~"Better stamina than half my unit," an officer admitted.
+{animal} Now Prime Witness in Police Case | {place} – After a chase through the area, investigators are pinning their hopes on {animal} that saw everything.~n~~n~The interview is scheduled for Monday. A {job} will translate.
+Suspect Drops {item}, Police Baffled | {place} – While fleeing from police, a suspect lost {item}. Forensic experts have been staring at it ever since.~n~~n~A reward is offered, along with {snack}, for useful tips.
+Police Chase Delays Annual {event} | {place} – The {event} had to be put on hold when {units} raced across the grounds.~n~~n~The jury awarded the suspect third place.
+Mayor Blames Chase on {blame} | {place} – Following the latest police chase, the mayor has found the culprit: {blame}. Experts are speechless.~n~~n~A task force will be set up, led by a {job}.
+{job} Claims: "I Was the Getaway Driver's Ex" | {place} – A {job} says they recognized the wanted suspect right away. "Still can't park, still owes me {item}."~n~~n~Police have asked for a photo in which nobody is crossed out.
+Psychic Predicted Police Chase, Got Street Wrong | {place} – A local psychic says they saw it all coming: the sirens, the suspect, even {animal}. Only the location was off by two hundred miles.~n~~n~Refunds are not possible for cosmic reasons.
+Suspect Leaves Five-Star Review for Police | {place} – Shortly after a chase, a review appeared online: "Fast service, lots of staff, very attentive. Would run again."~n~~n~The department is considering printing it on mugs.
+Local {job} Sleeps Through Entire Operation | {place} – {Units}, sirens, shouting: a {job} noticed none of it. "I had {snack} and lay down," they told reporters.~n~~n~Scientists have asked for an appointment.
+Suspect Was Wearing {outfit}, Witnesses Agree | {place} – Height, age, hair color: the descriptions could not be more different. All witnesses agree on one thing only: {outfit}.~n~~n~The police sketch is now hanging in a gallery.
+Neighbors Rate Police Chase: "Solid 7 Out of 10" | {place} – Residents set up lawn chairs and judged the latest chase by speed, style and property damage.~n~~n~Points were deducted for the lack of {animal}.
+Conspiracy Forum: Chase Was Staged by {blame} | {place} – Users of an online forum are certain the latest police operation never happened. Proof: a blurry picture of {animal}.~n~~n~The thread already has 4,000 replies, most of them about {snack}.
+Yoga Class Unmoved as Chase Tears Through Park | {place} – {Units} thundered past on the left, the suspect on the right. In the middle, twelve people held their pose.~n~~n~"We breathed it away," said the instructor.
+Chase Ruins Marriage Proposal, Saves Another | {place} – One ring rolled into the gutter when the police cars came through. Three streets on, a {job} was so moved by the sirens that they popped the question.~n~~n~Both couples want to sue.
+Suspect Asks for Directions Mid-Chase | {place} – A tourist says the wanted suspect stopped next to them, asked for the way to a {shop} and said thank you.~n~~n~"Politest person I've met on this vacation."
+Traffic Cone Declared Hero of the Day | {place} – It was run over, thrown into the air and landed on its feet: a single traffic cone withstood an entire police chase.~n~~n~A {job} has started a petition for a monument.
+Police Follow Wrong Car for Ten Minutes | {place} – During a chase {units} spent quite some time behind a {job} on the way to a {shop}.~n~~n~"I thought they were escorting me," the driver said. "I waved."
+Suspect Orders {snack} at Drive-Thru During Chase | {place} – With police only blocks behind, a suspect took the time to order {snack}. Staff described them as "decisive".~n~~n~They did not tip.
+Street Musician Writes Song About Suspect | {place} – It has only been minutes, but a {job} with a guitar already has the song for the latest police chase. It rhymes "siren" with "environ".~n~~n~Residents have filed a noise complaint.
+{animal} Steals Officer's Lunch During Chase | {place} – While officers were out of the car pursuing a suspect, {animal} got into it. What is missing: {snack}.~n~~n~Both suspects are described as fast.
+Man Claims Chase Is "Basically Cardio" | {place} – A fitness influencer ran behind the patrol cars for two blocks and is now selling the workout as a course.~n~~n~It includes {item} and a waiver.
+Police Drone Attacked by {animal} | {place} – A drone meant to track a fleeing suspect was brought down by {animal} within seconds.~n~~n~The department has offered {animal} a job.
+{event} Winner Turns Out to Be Fugitive | {place} – The surprise winner of the {event} collected the trophy, thanked their mother and was then pursued by {units}.~n~~n~The runner-up, a {job}, is demanding a recount.
+Suspect's Mother Calls Station: "Eating Enough?" | {place} – During a police operation the emergency line received a call from a worried mother. She asked that the suspect be given {snack}.~n~~n~The request has been noted.
+Science: Suspects in {outfit} Run 12 Percent Faster | {place} – After the latest chase, researchers feel confirmed. The suspect was wearing {outfit}, and the officers had no chance to look dignified.~n~~n~The study was paid for by a {shop}.
+Real Estate Agent: Chase "Adds Character" to Area | {place} – Skid marks, helicopter noise, {item} in the front yard: for a local agent, all of this is a selling point.~n~~n~Rents go up ten percent on Monday.
+Weather Forecast: Sunny With a Chance of Sirens | {place} – Leonida's favorite weather presenter included the police chase in the forecast. "A front of blue lights is moving in from the west."~n~~n~Later in the week: {animal}.
+Suspect Hides in Museum, Gets Good Reviews | {place} – For several minutes a wanted suspect stood motionless between two sculptures, wearing {outfit}. Visitors praised the "raw honesty" of the piece.~n~~n~An offer from a collector has come in.
+"Only in Leonida"? Officials Disagree | {place} – "This kind of thing happens everywhere," the tourism office said after a chase involving {animal}, {item} and {units}.~n~~n~It does not.
+Cloud Shaped Like Suspect Spotted Over City | {place} – Hours of searching, and then this: residents pointed at a cloud that looked exactly like the wanted person.~n~~n~The helicopter circled it twice, to be safe.
+Book Club Offers Suspect a Hiding Place | {place} – A local book club has publicly offered shelter to the person police were chasing, on one condition: they have to actually read the book.~n~~n~So far there has been no reply.
+Vending Machine Eats Officer's Dollar, Suspect Gains Lead | {place} – An officer's quick stop for {snack} went wrong when the machine kept the money. Those forty seconds were enough for the suspect to pull ahead.~n~~n~The machine has been taken in for questioning.
+Suspect "Just Wanted to Return {item}" | {place} – A friend of the suspect claims it was all a misunderstanding. They had only been on their way to a {shop} to return {item}.~n~~n~The receipt has not been found.
+Time Traveler Warns About Suspect, Nobody Listens | {place} – A person in silver pants had been standing at the intersection since morning with a sign reading "THEY COME AT NOON". The suspect was late.~n~~n~Lottery numbers were not given.
+Goldfish Survives Police Chase | {place} – In the back of a car caught up in a chase: a goldfish in a glass bowl. Not a drop was spilled.~n~~n~The city is now looking for a driving instructor who can explain it.
+City Statue Loses Head, Looks Better | {place} – During a police chase the founder's statue lost its head. A {job} replaced it with {item}.~n~~n~In a snap poll, 84 percent want to keep it that way.
+{job} Mistaken for Suspect Three Times in One Day | {place} – First by police, then by the helicopter, then by their own spouse: a {job} has had enough. The reason for the mix-up: {outfit}.~n~~n~They have since changed.
+Police Dog Quits Mid-Chase | {place} – A police dog sat down in the middle of an operation and could not be persuaded to go on. Officers tried {snack}, praise and finally a contract.~n~~n~The union is involved.
+Suspect Hums During Chase, Song Still Stuck in Heads | {place} – Officers could not shake off the suspect's humming, not even hours later. Two of them have called in sick.~n~~n~A {job} describes the tune as "catchy, but evil".
+Elderly Woman, 91, Overtakes Police Chase | {place} – In the middle of a chase with {units}, a 91-year-old pulled out and passed everyone. She had an appointment at the {shop}.~n~~n~She got there early.
+Leonida Man Trades Getaway Car for {item} | {place} – Hours after a police chase, the car was found in front of a {shop}. A {job} says they got it in a fair swap for {item}.~n~~n~Police would like both back.
+Suspect Pauses Chase for Selfie With {animal} | {place} – With {units} closing in, the suspect stopped, smiled and posed with {animal}. The picture got 40,000 likes within the hour.~n~~n~The department has left a comment.
+HOA Fines Fugitive for Tire Marks | {place} – While police were still searching, the homeowners' association had already acted: $75 for tire marks, $50 for noise, $200 for {item} on the lawn.~n~~n~"Rules are rules," said the chairwoman, a {job}.
+Police Chase Finally Gets Teenagers Off Their Phones | {place} – For eleven seconds, several teenagers looked up. "It was okay," said one.~n~~n~They then watched the video of it.
+Lottery Winner Misses Police Chase, Furious | {place} – A {job} won $2 million today and is still upset. "Everybody saw the helicopters but me."~n~~n~They have offered to pay for a repeat.
+Fake Officer Joins Real Chase, Does Pretty Well | {place} – A {job} in a rented costume was part of a police operation for almost twenty minutes before anyone noticed. Colleagues praised the paperwork.~n~~n~An application form is in the mail.
+Parrot Repeats Suspect's Entire Escape Plan | {place} – A parrot from a nearby {shop} has been reciting street names and the words "act natural" since the chase.~n~~n~Its lawyer has advised it to stop talking.
+Suspect's GPS: "Make a U-Turn. Please." | {place} – According to investigators, the navigation system in the car sounded increasingly worried. Its last recorded words: "I'm not part of this."~n~~n~The device has been placed in witness protection.
+Local Church Adds Police Chase to Sunday Sermon | {place} – "We are all running from something," the pastor said, then showed the helicopter footage twice.~n~~n~Attendance was the best since the free {snack}.
+Suspect Ranked Employee of the Month at {shop} | {place} – Coworkers were surprised to recognize a colleague on the wanted poster. "Always on time. Always paid in cash."~n~~n~The plaque stays up until the end of the month.
+Air Traffic Control Mistakes Chase for Parade | {place} – Because of all the lights, a passing plane announced a parade below. Passengers waved.~n~~n~{Units} did not wave back.
+Referee Shows Suspect Yellow Card | {place} – A chase cut across a youth soccer game. The referee, a {job}, did not hesitate for a second.~n~~n~The final score was changed to 3–2 for the police.
+Chase Interrupts Hostage Situation Involving {snack} | {place} – A seagull had been holding {snack} hostage for an hour when {units} roared past. In the noise, the prisoner escaped.~n~~n~The seagull is still at large, too.
+Alien Hunters: "That Was No Helicopter" | {place} – A local UFO club has rejected the official story of a police chase. Their evidence is {item}, and it is "still warm".~n~~n~The next meeting is behind the {shop}.
+Doorbell Camera Captures Everything Except Suspect | {place} – Residents handed over nine hours of footage. It shows a delivery driver, {animal} and a {job} singing.~n~~n~Police call it "strangely gripping".
+Mechanic Bills Suspect in Absentia | {place} – Bumper, both mirrors, one door, {item} in the exhaust: a mechanic has estimated the damage to the getaway car at $18,400.~n~~n~The first service is free.
+Suspect Apologizes to {animal} Only | {place} – A handwritten note was found after the chase. It is addressed to {animal} and says: "Sorry you had to see that."~n~~n~Police have not received one.
+Tourists Mistake Shootout for Theme Park | {place} – A family from overseas waited in line for twenty minutes to "get on the ride with the police cars".~n~~n~They rated it four stars. One was deducted for the missing {snack}.
+
+[extra]
+In unrelated news, {animal} was seen riding an escalator nearby.
+A {job} at the scene handed out {snack} to everyone involved.
+Police also recovered {item}. Nobody has claimed it yet.
+The incident overshadowed the {event}, which was won by {animal}.
+"I blame {blame}," said a {job} who had not been asked.
+According to several witnesses, the suspect was wearing {outfit}.
+A nearby {shop} reported record sales during the incident.
+{animal} remained calm throughout.
+One officer is said to have tripped over {item}.
+The helicopter pilot apologized for playing music over the loudspeaker.
+A fan club for the suspect already has 1,200 members.
+A {job} is asking whoever took {item} to please bring it back.
+The suspect's horoscope had advised against traveling today.
+A child at the scene described the operation as "mid".
+The city's official response was a thumbs-up emoji, later deleted.
+Traffic reporters recommend a detour through the {shop} parking lot.
+In the confusion, someone stole {snack} from a patrol car.
+A film studio has secured the rights. The lead role goes to {animal}.
+Psychologists see {blame} as a possible cause.
+Several residents asked for the operation to be repeated, as they had missed it.
+The suspect's playlist has since leaked. It is mostly whale songs.
+A {job} tried to help by throwing {snack}. It did not help.
+The suspect reportedly shouted "I left the oven on".
+An officer lost a hat. It is brown, size seven, and dearly missed.
+Two pigeons are being treated for shock.
+A {job} filmed everything, but with a thumb over the lens.
+Meteorologists rule out a connection with {animal}.
+The suspect is said to have waved at {animal}. It waved back.
+A lawyer who happened to be jogging past gave out 34 business cards.
+Police deny rumors that {item} was "borrowed" from the evidence room.
+A street sign was bent in the process and now points at a {shop}.
+The local barbershop is already offering "the fugitive" for $25.
+Someone in the crowd was selling {snack} for eleven dollars.
+An anonymous caller insists it was {animal} all along.
+The investigation was briefly interrupted by a dance battle.
+A drone show planned for tonight has been cancelled out of respect for the helicopter.
+The suspect's former {job} spoke of "a gifted student".
+{animal} has since been adopted by the precinct.
+Insurance companies classify the incident as "Tuesday".
+An officer has asked not to be named, then gave his name.
+Witness statements range from "very loud" to "I was in the shower".
+The road was reopened, closed again and then reopened for {animal}.
+Someone has already added the incident to the city tour.
+A nearby choir did not stop singing at any point.
+The reward was raised from $500 to $500 and {item}.
+Fact-checkers rate the suspect's getaway as "mostly true".
+A sinkhole opened up nearby, but nobody had time for it.
+
+[pool.animal]
+an alligator
+a flamingo
+a one-eyed cat
+a very large iguana
+a pelican
+an escaped ostrich
+a raccoon
+a manatee
+a goat
+a confused peacock
+a parrot
+a chihuahua
+a python
+a swarm of bees
+a llama
+a crab
+a retired racing greyhound
+an emu
+a pig
+an armadillo
+a duck with ducklings
+a horse
+a sea lion
+a rooster
+a skunk
+a sloth on a leash
+a turtle
+two angry swans
+a hairless cat
+a snake in a tote bag
+
+[pool.item]
+a garden gnome
+a waffle iron
+half a surfboard
+a wedding dress
+a lawn flamingo
+a cello
+a bowling trophy
+an inflatable shark
+a toilet seat
+a leaf blower
+a box of dentures
+a disco ball
+a life-size cardboard cowboy
+a fondue set
+a mannequin leg
+a rubber duck
+a tuba
+a signed baseball bat
+a kitchen sink
+a shopping cart
+an urn
+a stuffed beaver
+a karaoke machine
+a bag of wigs
+a parking meter
+a glass eye
+a hot tub cover
+a trombone
+a bag of golf balls
+a haunted doll
+an expired passport
+a canoe
+
+[pool.snack]
+a chili dog
+cold pizza
+a key lime pie
+a gas station burrito
+two dozen oysters
+a banana
+a bucket of wings
+a tuna melt
+cotton candy
+a Cuban sandwich
+pickled eggs
+an extra-large milkshake
+gluten-free nachos
+a corn dog
+lukewarm soup
+a single grape
+a jar of mayonnaise
+a wedding cake
+ranch dressing
+a frozen turkey
+crab legs
+a deep-fried candy bar
+
+[pool.job]
+dentist
+mime
+hot dog vendor
+retired wrestler
+swimming instructor
+tax advisor
+wedding DJ
+beekeeper
+lifeguard
+magician
+crossing guard
+tattoo artist
+dog groomer
+life coach
+crypto trader
+clown
+librarian
+pool cleaner
+bingo caller
+substitute teacher
+plumber
+ghost hunter
+stunt double
+singing telegram performer
+karate teacher
+yacht salesman
+piano tuner
+hypnotist
+
+[pool.shop]
+pawn shop
+nail salon
+bait store
+mattress outlet
+frozen yogurt place
+tanning salon
+gun shop
+taxidermist
+wig store
+crystal healing center
+laundromat
+dollar store
+fish market
+mini golf course
+funeral home
+vape shop
+
+[pool.event]
+swamp boat race
+chili cook-off
+hot dog eating contest
+sandcastle contest
+beauty pageant for dogs
+mullet festival
+karaoke final
+lawn mower derby
+retirement home disco
+alligator blessing
+air guitar contest
+garage sale
+giant pumpkin weigh-in
+toddler rodeo
+blindfolded chess tournament
+bikini car wash
+
+[pool.blame]
+video games
+the full moon
+gluten
+electric scooters
+the weather
+modern art
+social media
+fluoride in the water
+daylight saving time
+jazz
+people from up north
+the moon landing
+cheap sunglasses
+energy drinks
+self-checkout machines
+reality TV
+soy milk
+leaf blowers
+
+[pool.outfit]
+a bathrobe
+a lobster costume
+mismatched flip-flops
+a tuxedo T-shirt
+a snorkel
+a cowboy hat
+a hospital gown
+a bee costume
+three pairs of sunglasses
+a pirate outfit
+a feather boa
+socks and sandals
+a wedding veil
+a raincoat in the sun
+a wetsuit
+one rollerblade
+a graduation gown
+a neck brace and a bow tie

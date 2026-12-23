@@ -1,0 +1,89 @@
+# Leonida News
+
+Your police chases become articles in GTA VI's **own** phone news app. No overlay and no replacement phone: the articles sit between the game's stories, with a photo of the scene.
+
+- **One article per chase**, once you got away, were arrested or died.
+- **21 scenarios**: drunk, pedestrians hit, stolen emergency vehicle, escape by parachute, by water or on foot, high speed, five stars and more.
+- **Plenty of nonsense**: more than 120 articles with random animals, snacks, witnesses and culprits. Around 40 % are plain absurd, and you can change that.
+- **Photos of the scene** from police bodycams, dashcams, helicopters, security cameras or a witness, taken in the game while you are wanted.
+
+> *Conspiracy Forum: Chase Was Staged by the Weather*
+> Users of an online forum are certain the latest police operation never happened. Proof: a blurry picture of a swarm of bees.
+
+## Status
+
+Pre-release. Written for game build **1.0.2.1** only: on any other build the mod leaves the News app alone. Single player.
+
+> **Photosensitivity warning:** every photo comes with a short white flash across the whole screen, and the view switches to another camera for about a third of a second. `flash = off` turns off the flash and the click, `photos = off` turns off all of it.
+
+## Requirements
+
+- Windows 10 or 11, a CPU with AVX2
+- Your own copy of the game, build 1.0.2.1, running with Audacity6
+- `AudacityHook.dll` and the package loader `a6modloader.dll` in the game's `mods` folder
+
+This repository contains no game files.
+
+## Install
+
+1. Download `leonida-news-<version>.zip` from the releases.
+2. Unpack it into the game folder, so that you get `mods\a6\news\news.dll`.
+3. Start the game, or press **Insert** if it is running.
+
+To update, do the same again. Your settings are kept. New articles only reach you if you delete `mods\a6config\news\news.txt` first (keep a copy if you changed it).
+
+To uninstall, delete `mods\a6\news` and `mods\a6config\news`.
+
+## Settings
+
+`mods\a6config\news\news.txt` is created on the first start. Press Insert after changing it.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `delay_min`, `delay_max` | `15`, `30` | Seconds until the article appears |
+| `weird` | `40` | Percent of absurd articles, `0` to `100` |
+| `photos` | `on` | Photos of the scene |
+| `flash` | `on` | Camera click and white flash |
+
+For a click of your own replace `camera.wav` in the same folder.
+
+### Your own articles
+
+The same file holds all texts:
+
+```
+[weird]
+{animal} Joins Police Chase | {place} – Nobody knows where it came from, but {animal} ran along.~n~~n~A {job} filmed it.
+
+[pool.animal]
+an alligator
+```
+
+`Title | Text`, with `~n~~n~` for a new paragraph. `[pool.x]` holds random words for `{x}`; `{x2}` is a second, different one. The top of the file lists everything else.
+
+Street names go into `streets.tsv`. The game only gives the mod a number for each street; numbers without a name are listed in `mods\AudacityHook.log`.
+
+## Good to know
+
+- Photos stay in memory. Nothing is saved to disk or sent anywhere.
+- Articles are gone after a restart or after pressing Insert.
+- Photos wait until you stop aiming, so that there is no crosshair in them.
+- If the game closes within ten seconds of a photo being used, the next start runs without photos once, in case the photo was the reason.
+- Whether every scenario is recognised reliably is still being tested. The log says after each chase what the mod saw.
+
+## Build
+
+Needs Rust (the version in `rust-toolchain.toml`) and the Visual Studio C++ build tools.
+
+```powershell
+cargo test
+.\package.ps1
+```
+
+`package.ps1` writes the zip and its checksum to `dist`. The mod is in `mod`, the parts of the Audacity6 SDK it needs are in `sdk`.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE).
+
+Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. All articles are fiction.
