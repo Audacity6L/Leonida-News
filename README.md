@@ -20,7 +20,7 @@ Pre-release. Written for game build **1.0.2.1** only: on any other build the mod
 
 - Windows 10 or 11, a CPU with AVX2
 - Your own copy of the game, build 1.0.2.1, running with Audacity6
-- `AudacityHook.dll` and the package loader `a6modloader.dll` in the game's `mods` folder
+- `AudacityHook.dll` and the package loader `a6modloader.dll` ([Audacity-6-Modloader](https://github.com/Audacity6L/Audacity-6-Modloader)) in the game's `mods` folder
 
 This repository contains no game files.
 
@@ -81,6 +81,15 @@ cargo test
 ```
 
 `package.ps1` writes the zip and its checksum to `dist`. The mod is in `mod`, the parts of the Audacity6 SDK it needs are in `sdk`.
+
+## Links
+
+Have an idea for an article or a scenario? Tell us on [Discord](https://discord.gg/USJFxrpCM4).
+
+- **Ideas, questions, bugs:** [Discord](https://discord.gg/USJFxrpCM4)
+- **Audacity Launcher:** [Audacity-6-Launcher-Built](https://github.com/Audacity6L/Audacity-6-Launcher-Built)
+- **Mod loader:** [Audacity-6-Modloader](https://github.com/Audacity6L/Audacity-6-Modloader)
+- **Docs and server browser:** [Audacity-6-Docs](https://audacity6io.github.io/Audacity-6-Docs/servers.html)
 
 ## License
 
