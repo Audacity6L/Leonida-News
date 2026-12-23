@@ -5,7 +5,7 @@
 <h1 align="center">Leonida News</h1>
 
 <p align="center">
-  Your police chases in GTA VI's own phone news app (build <code>1.0.2.1</code>).
+  A GTA VI mod that puts your police chases in the news on your in-game phone (build <code>1.0.2.1</code>).
 </p>
 
 <p align="center">
@@ -18,7 +18,18 @@
 
 ---
 
-Your police chases become articles in GTA VI's **own** phone news app. No overlay and no replacement phone: the articles sit between the game's stories, with a photo of the scene.
+**Leonida News is a single-player mod for GTA VI on PC that makes the news react to what you do.** Normally the News app on your in-game phone ignores your crimes. With this mod, a police chase or shootout ends up in the news: a short while later you can open the app and read an article about it, with a photo taken at the scene.
+
+**How it works in the game:**
+
+1. You get into trouble with the police.
+2. During the chase the mod takes photos, for example from a police bodycam, a helicopter or a security camera.
+3. You get away, get arrested or die.
+4. About 15 to 30 seconds later the article is in the News app. It mentions what really happened, such as the shots fired, your escape or the time.
+
+It uses the game's own News app: no overlay and no replacement phone.
+
+**What you get:**
 
 - **One article per chase**, once you got away, were arrested or died.
 - **21 scenarios**: drunk, pedestrians hit, stolen emergency vehicle, escape by parachute, by water or on foot, high speed, five stars and more.
