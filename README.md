@@ -39,7 +39,7 @@ Your police chases become articles in GTA VI's **own** phone news app. No overla
 
 ## Status
 
-Pre-release. Written for game build **1.0.2.1** only: on any other build the mod leaves the News app alone. Single player.
+Early version. Written for game build **1.0.2.1** only: on any other build the mod leaves the News app alone. Single player.
 
 > **Photosensitivity warning:** every photo comes with a short white flash across the whole screen, and the view switches to another camera for about a third of a second. `flash = off` turns off the flash and the click, `photos = off` turns off all of it.
 
@@ -109,7 +109,7 @@ cargo test
 
 `package.ps1` writes the zip and its checksum to `dist`. The mod is in `mod`, the parts of the Audacity6 SDK it needs are in `sdk`.
 
-Releases are automatic: raise the version in `mod/mod.toml` and `mod/Cargo.toml`, add a section to `CHANGELOG.md`, then push a tag such as `v0.11.0`.
+Releases are automatic: raise the version in `mod/mod.toml` and `mod/Cargo.toml`, run `cargo test` (it updates `Cargo.lock`), add a section to `CHANGELOG.md`, commit, then push a tag such as `v0.11.0`.
 
 ## Links
 

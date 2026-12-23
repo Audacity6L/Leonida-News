@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+
+First regular release. The mod itself is unchanged since 0.10.0.
+
+- Articles and photos of the scene confirmed in the game (security camera and witness photos; not every scenario has been seen yet)
+- Release packages are now built and tested automatically
+- README with screenshots and links
+
 ## 0.10.0 (pre-release)
 
 First public version.
