@@ -30,6 +30,13 @@ Your police chases become articles in GTA VI's **own** phone news app. No overla
 > *Conspiracy Forum: Chase Was Staged by the Weather*
 > Users of an online forum are certain the latest police operation never happened. Proof: a blurry picture of a swarm of bees.
 
+## Screenshots
+
+<table>
+  <tr><td><img src="assets/chase-1.jpg" alt="Article with a security camera photo: Police Chase Passes Same Crystal Healing Center Four Times"></td><td><img src="assets/chase-2.jpg" alt="The text of the same article"></td></tr>
+  <tr><td><img src="assets/shootout-1.jpg" alt="Article with a photo of the scene: Street Closed for Hours After Shootout"></td><td><img src="assets/shootout-2.jpg" alt="The text of the same article"></td></tr>
+</table>
+
 ## Status
 
 Pre-release. Written for game build **1.0.2.1** only: on any other build the mod leaves the News app alone. Single player.
