@@ -1,18 +1,47 @@
 /// From here on the shots are part of the news.
 pub const SHOTS_MIN: u32 = 5;
 pub const HIT_MIN: u32 = 3;
+/// So many dead at once are an attack.
+pub const ATTACK_MIN: u32 = 10;
 const SHOTS_QUIET: f64 = 15.0;
 const CHASE_STARS: i32 = 2;
 const CLEAR_HOLD: f64 = 5.0;
 const GAP_RESET: f64 = 5.0;
 /// On the run again after this long: the arrest or death did not hold.
 const UP_AGAIN: f64 = 10.0;
+/// No police this long after a killing: nobody can name the killer.
+const UNSOLVED_AFTER: f64 = 45.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
     Escaped,
     Arrested,
     Died,
+    /// Killed, and nobody knows who did it.
+    Unsolved,
+}
+
+/// The car the player drives and how they came by it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ride {
+    pub model: u64,
+    pub stolen: bool,
+    /// Pulled somebody out of it.
+    pub jacked: bool,
+    /// The one who was pulled out is dead: no interview.
+    pub silent: bool,
+    /// When the player first got in.
+    pub since: (i32, i32),
+    /// The player's character, empty if unknown.
+    pub driver: &'static str,
+}
+
+/// Where and when the first shot fell.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Opened {
+    pub street: u32,
+    pub city: &'static str,
+    pub clock: (i32, i32),
 }
 
 /// What `crime` saw in one tick; the counts are new ones.
@@ -21,8 +50,12 @@ pub struct Seen {
     pub hit: u32,
     pub officers: u32,
     pub bystanders: u32,
+    /// Everyone killed, however and whoever they were.
+    pub killed: u32,
+    pub body: Option<[f32; 3]>,
     pub speed: f32,
     pub car: Option<(u64, u64)>,
+    pub ride: Option<Ride>,
     pub drunk: bool,
     pub siren: bool,
     pub bike: bool,
@@ -39,9 +72,15 @@ pub struct Facts {
     pub hit: u32,
     pub officers: u32,
     pub bystanders: u32,
+    /// Everyone killed, police too.
+    pub killed: u32,
     /// Metres per second, on the ground.
     pub top_speed: f32,
     pub cars: Vec<(u64, u64)>,
+    /// The car shot from, else the last one of the chase.
+    pub ride: Option<Ride>,
+    pub shots_from_car: u32,
+    pub opened: Option<Opened>,
     pub seconds: f64,
     pub driving: f64,
     pub riding: f64,
@@ -62,6 +101,7 @@ pub struct Sample {
     pub dead: bool,
     pub arrested: bool,
     pub street: u32,
+    pub city: &'static str,
     pub clock: (i32, i32),
     pub seen: Seen,
 }
@@ -70,6 +110,7 @@ pub struct Sample {
 pub struct Event {
     pub kind: Kind,
     pub street: u32,
+    pub city: &'static str,
     pub stars: i32,
     pub facts: Facts,
     /// When the chase ended, not when the player woke up in hospital.
@@ -78,10 +119,23 @@ pub struct Event {
 
 struct Chase {
     street: u32,
+    city: &'static str,
     clock: (i32, i32),
     peak: i32,
     end: Option<(Kind, f64)>,
     clear_since: Option<f64>,
+}
+
+/// A killing the police do not connect with the player.
+struct Case {
+    since: f64,
+    last: f64,
+    body: [f32; 3],
+    killed: u32,
+    officers: u32,
+    street: u32,
+    city: &'static str,
+    clock: (i32, i32),
 }
 
 /// One event per chase, once it is over.
@@ -91,6 +145,7 @@ pub struct Detector {
     facts: Facts,
     act_at: f64,
     chase: Option<Chase>,
+    case: Option<Case>,
 }
 
 impl Detector {
@@ -101,6 +156,7 @@ impl Detector {
         // Loading a save skips ticks and clears the wanted level: only a chase that
         // ended in death or arrest is still news after such a gap.
         if gap {
+            self.case = None;
             let event = self.chase.take().filter(|c| c.end.is_some()).and_then(|c| self.event(c));
             self.facts = Facts::default();
             if event.is_some() {
@@ -109,10 +165,20 @@ impl Detector {
         }
         let (f, seen) = (&mut self.facts, s.seen);
         f.shots += s.shooting as u32;
+        if s.shooting {
+            f.opened.get_or_insert(Opened { street: s.street, city: s.city, clock: s.clock });
+        }
+        if let Some(ride) = seen.ride {
+            f.shots_from_car += s.shooting as u32;
+            if s.shooting || s.wanted > 0 && f.shots_from_car == 0 {
+                f.ride = Some(ride);
+            }
+        }
         f.hit += seen.hit;
         f.officers += seen.officers;
         f.bystanders += seen.bystanders;
-        if s.shooting || seen.hit + seen.officers + seen.bystanders > 0 {
+        f.killed += seen.killed;
+        if s.shooting || seen.hit + seen.officers + seen.bystanders + seen.killed > 0 {
             self.act_at = s.now;
         } else if self.chase.is_none() && s.now - self.act_at >= SHOTS_QUIET {
             *f = Facts::default();
@@ -121,12 +187,15 @@ impl Detector {
             f.note(seen, step);
         }
         if s.wanted > 0 {
-            let c = self.chase.get_or_insert(Chase { street: 0, clock: s.clock, peak: 0, end: None, clear_since: None });
+            let c = self.chase.get_or_insert(Chase { street: 0, city: "", clock: s.clock, peak: 0, end: None, clear_since: None });
             c.peak = c.peak.max(s.wanted);
             c.clear_since = None;
             if c.end.is_none() {
-                (c.street, c.clock) = (s.street, s.clock);
+                (c.street, c.city, c.clock) = (s.street, s.city, s.clock);
             }
+        }
+        if let Some(e) = self.unsolved(&s) {
+            return Some(e);
         }
         let c = self.chase.as_mut()?;
         if s.dead || s.arrested {
@@ -146,10 +215,32 @@ impl Detector {
         event
     }
 
+    /// Since when a killing is unexplained, and where the first body is.
+    pub fn open_case(&self) -> Option<(f64, [f32; 3])> {
+        self.case.as_ref().map(|c| (c.since, c.body))
+    }
+
+    fn unsolved(&mut self, s: &Sample) -> Option<Event> {
+        if self.chase.is_some() || s.dead || s.arrested {
+            self.case = None;
+            return None;
+        }
+        if let Some(body) = s.seen.body.filter(|_| s.seen.killed > 0) {
+            let c = self.case.get_or_insert(Case { since: s.now, last: s.now, body, killed: 0, officers: 0, street: s.street, city: s.city, clock: s.clock });
+            c.killed += s.seen.killed;
+            c.officers += s.seen.officers;
+            c.last = s.now;
+        }
+        let c = self.case.take_if(|c| s.now - c.last >= UNSOLVED_AFTER)?;
+        let facts = Facts { killed: c.killed, officers: c.officers.min(c.killed), ..Facts::default() };
+        Some(Event { kind: Kind::Unsolved, street: c.street, city: c.city, stars: 0, facts, clock: c.clock })
+    }
+
     fn event(&self, c: Chase) -> Option<Event> {
-        (c.peak >= CHASE_STARS || self.facts.shots >= SHOTS_MIN || self.facts.hit >= HIT_MIN || self.facts.officers > 0).then(|| Event {
+        (c.peak >= CHASE_STARS || self.facts.shots >= SHOTS_MIN || self.facts.hit >= HIT_MIN || self.facts.officers > 0 || self.facts.killed >= ATTACK_MIN).then(|| Event {
             kind: c.end.map_or(Kind::Escaped, |e| e.0),
             street: c.street,
+            city: c.city,
             stars: c.peak,
             facts: self.facts.clone(),
             clock: c.clock,
@@ -183,13 +274,16 @@ impl Facts {
 mod tests {
     use super::*;
 
-    const CALM: Sample = Sample { now: 0.0, shooting: false, wanted: 0, dead: false, arrested: false, street: 7, clock: (21, 5), seen: QUIET };
+    const CALM: Sample = Sample { now: 0.0, shooting: false, wanted: 0, dead: false, arrested: false, street: 7, city: "Hamlet", clock: (21, 5), seen: QUIET };
     const QUIET: Seen = Seen {
         hit: 0,
         officers: 0,
         bystanders: 0,
+        killed: 0,
+        body: None,
         speed: 0.0,
         car: None,
+        ride: None,
         drunk: false,
         siren: false,
         bike: false,
@@ -222,6 +316,7 @@ mod tests {
         }
         let e = run(&mut d, 300.0, 400.0, Sample { clock: (23, 0), ..CALM });
         assert_eq!(e.len(), 1);
+        assert_eq!(e[0].city, "Hamlet");
         assert_eq!((e[0].kind, e[0].street, e[0].stars, e[0].facts.shots, e[0].clock), (Kind::Escaped, 7, 5, 50, (21, 5)));
         assert!((e[0].facts.seconds - 299.5).abs() < 0.01);
     }
@@ -235,6 +330,20 @@ mod tests {
         run(&mut d, 30.0, 35.0, Sample { shooting: true, ..CALM });
         run(&mut d, 35.0, 45.0, wanted(1));
         assert_eq!(run(&mut d, 45.0, 60.0, CALM)[0].facts.shots, 10);
+    }
+
+    #[test]
+    fn the_car_shot_from_and_the_first_shot_are_remembered() {
+        let mut d = Detector::default();
+        let ride = |model| Some(Ride { model, stolen: true, jacked: false, silent: false, since: (20, 1), driver: "" });
+        let at = |model, s: Sample| Sample { seen: Seen { ride: ride(model), ..QUIET }, ..s };
+        run(&mut d, 0.0, 4.0, at(1, Sample { shooting: true, street: 3, clock: (20, 9), ..CALM }));
+        run(&mut d, 4.0, 10.0, at(2, wanted(2)));
+        let f = run(&mut d, 10.0, 20.0, CALM)[0].facts.clone();
+        assert_eq!((f.ride, f.shots_from_car, f.opened), (ride(1), 8, Some(Opened { street: 3, city: "Hamlet", clock: (20, 9) })));
+        run(&mut d, 20.0, 30.0, at(2, wanted(2)));
+        let f = run(&mut d, 30.0, 40.0, CALM)[0].facts.clone();
+        assert_eq!((f.ride, f.shots_from_car, f.opened), (ride(2), 0, None));
     }
 
     #[test]
@@ -293,6 +402,60 @@ mod tests {
         run(&mut d, 0.0, 5.0, Sample { arrested: true, ..wanted(2) });
         run(&mut d, 5.0, 30.0, wanted(3));
         assert_eq!(kinds(&run(&mut d, 30.0, 40.0, CALM)), [Kind::Escaped]);
+    }
+
+    fn killing() -> Sample {
+        Sample { seen: Seen { killed: 1, bystanders: 1, body: Some([1.0, 2.0, 3.0]), ..QUIET }, ..CALM }
+    }
+
+    #[test]
+    fn a_killing_without_police_is_an_unsolved_case() {
+        let mut d = Detector::default();
+        d.update(killing());
+        assert_eq!(d.open_case(), Some((0.0, [1.0, 2.0, 3.0])));
+        assert!(run(&mut d, 0.5, 20.0, Sample { street: 9, clock: (1, 1), ..CALM }).is_empty());
+        d.update(Sample { now: 20.0, ..killing() });
+        assert!(run(&mut d, 20.5, 60.0, CALM).is_empty());
+        let e = run(&mut d, 60.0, 200.0, CALM);
+        assert_eq!((kinds(&e), e[0].facts.killed, e[0].street, e[0].clock), (vec![Kind::Unsolved], 2, 7, (21, 5)));
+        assert_eq!(d.open_case(), None);
+    }
+
+    #[test]
+    fn an_attack_is_news_even_with_one_star() {
+        for (dead, news) in [(ATTACK_MIN - 1, 0), (ATTACK_MIN, 1)] {
+            let mut d = Detector::default();
+            for i in 0..dead {
+                d.update(Sample { now: i as f64, ..killing() });
+            }
+            run(&mut d, dead as f64, 30.0, wanted(1));
+            let e = run(&mut d, 30.0, 60.0, CALM);
+            assert_eq!(e.len(), news);
+            assert!(e.iter().all(|e| e.kind == Kind::Escaped && e.facts.killed == dead));
+        }
+    }
+
+    #[test]
+    fn an_unsolved_case_knows_that_the_dead_were_officers() {
+        let mut d = Detector::default();
+        d.update(Sample { seen: Seen { killed: 1, officers: 1, body: Some([0.0; 3]), ..QUIET }, ..CALM });
+        d.update(Sample { now: 1.0, ..killing() });
+        let e = run(&mut d, 1.5, 100.0, CALM);
+        assert_eq!((e[0].kind, e[0].facts.killed, e[0].facts.officers), (Kind::Unsolved, 2, 1));
+    }
+
+    #[test]
+    fn once_the_police_come_the_killer_is_known() {
+        let mut d = Detector::default();
+        d.update(killing());
+        run(&mut d, 0.5, 10.0, CALM);
+        run(&mut d, 10.0, 20.0, wanted(2));
+        assert_eq!(d.open_case(), None);
+        assert_eq!(kinds(&run(&mut d, 20.0, 120.0, CALM)), [Kind::Escaped]);
+        // A single star that is not worth an article does not make it a mystery again.
+        d.update(Sample { now: 120.0, ..killing() });
+        run(&mut d, 120.5, 130.0, wanted(1));
+        assert!(run(&mut d, 130.0, 300.0, CALM).is_empty());
     }
 
     #[test]

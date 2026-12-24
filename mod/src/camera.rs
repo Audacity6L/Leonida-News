@@ -79,6 +79,11 @@ impl Camera {
         Some(photo.1)
     }
 
+    /// For a new scene: no picture of the one before.
+    pub fn forget(&mut self) {
+        (self.last, self.before) = (None, None);
+    }
+
     pub fn has_any(&self, now: f64) -> bool {
         let good = |p: &Option<(f64, Arc<Photo>)>, age| p.as_ref().is_some_and(|p| now - p.0 <= age);
         good(&self.last, FRESH) || good(&self.before, REUSE)

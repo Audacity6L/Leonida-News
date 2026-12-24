@@ -5,6 +5,10 @@ pub const SIDE: usize = 512;
 /// minimap, stars and messages lie outside it.
 const CROP: f64 = 0.80;
 const DARKEST: u64 = 6;
+/// The brightest twentieth of a photo is at least this bright, as with the
+/// night mode of a phone.
+const BRIGHT: f32 = 170.0;
+const MOST_GAIN: f32 = 6.0;
 
 /// `SIDE` x `SIDE` RGBA, rows top to bottom.
 pub type Photo = Vec<u8>;
@@ -16,8 +20,9 @@ fn develop(bgra: &[u8], w: usize, h: usize) -> Option<Photo> {
         return None;
     }
     let (left, top) = ((w - side) / 2, (h - side) / 2);
-    let mut out = Vec::with_capacity(SIDE * SIDE * 4);
+    let mut out = Vec::with_capacity(SIDE * SIDE);
     let mut light = 0u64;
+    let mut levels = [0usize; 256];
     let span = |i: usize| (i * side / SIDE, ((i + 1) * side / SIDE).max(i * side / SIDE + 1));
     for y in 0..SIDE {
         let (y0, y1) = span(y);
@@ -32,13 +37,27 @@ fn develop(bgra: &[u8], w: usize, h: usize) -> Option<Photo> {
                     }
                 }
             }
-            let n = ((y1 - y0) * (x1 - x0)) as u32;
-            let [b, g, r] = sum.map(|s| (s / n) as u8);
-            light += r.max(g).max(b) as u64;
-            out.extend_from_slice(&[r, g, b, 255]);
+            let n = ((y1 - y0) * (x1 - x0)) as f32;
+            let [b, g, r] = sum.map(|s| s as f32 / n);
+            let level = r.max(g).max(b) as usize;
+            light += level as u64;
+            levels[level] += 1;
+            out.push([r, g, b]);
         }
     }
-    (light / (SIDE * SIDE) as u64 >= DARKEST).then_some(out)
+    if light / ((SIDE * SIDE) as u64) < DARKEST {
+        return None;
+    }
+    let mut brighter = SIDE * SIDE / 20;
+    let top = (0..256).rev().find(|&l| {
+        brighter = brighter.saturating_sub(levels[l]);
+        brighter == 0
+    })?;
+    let gain = (BRIGHT / top.max(1) as f32).clamp(1.0, MOST_GAIN);
+    Some(out.into_iter().flat_map(|p| {
+        let [r, g, b] = p.map(|v| (v * gain).min(255.0) as u8);
+        [r, g, b, 255]
+    }).collect())
 }
 
 #[repr(C)]
@@ -166,6 +185,14 @@ mod tests {
         assert_eq!(p[middle..middle + 4], [200, 20, 10, 255]);
         let corner = (2 * SIDE + 2) * 4;
         assert_eq!(p[corner..corner + 4], [200, 20, 10, 255]);
+    }
+
+    #[test]
+    fn a_photo_at_night_is_brightened_but_not_one_with_lights() {
+        let night = |lamp: u8| -> Vec<u8> { (0..1000 * 1000).flat_map(|i| if i % 1000 < 300 { [lamp, lamp, lamp, 0] } else { [20, 24, 28, 0] }).collect() };
+        let last = |p: Photo| p[p.len() - 4..].to_vec();
+        assert_eq!(last(develop(&night(20), 1000, 1000).unwrap()), [168, 144, 120, 255]);
+        assert_eq!(last(develop(&night(230), 1000, 1000).unwrap()), [28, 24, 20, 255]);
     }
 
     #[test]

@@ -2,19 +2,22 @@ mod articles;
 mod camera;
 mod crime;
 mod events;
+mod people;
 mod phone;
+mod places;
 mod photo;
 mod picture;
 mod policecam;
 mod shutter;
 
+use places::Places;
 use articles::{parse_streets, Article, Config, Newsroom};
 use audacity6_sdk::natives::{cam, clock, pathfind, ped, player};
 use audacity6_sdk::prelude::*;
 use audacity6_sdk::{ModApi, ModLog};
 use camera::{Calm, Camera, Fuse};
 use crime::Crime;
-use events::{Detector, Sample};
+use events::{Detector, Kind, Sample};
 use phone::{Live, Own, Phone};
 use picture::Pictures;
 use policecam::PoliceCam;
@@ -29,6 +32,8 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const NEWS_FILE: &str = include_str!("../data/news.txt");
 const STREETS_FILE: &str = include_str!("../data/streets.tsv");
+const STREETS_USER: &str = "# Your own street names: Hash<TAB>Name. Unknown hashes are listed in mods/AudacityHook.log.\n";
+const STREET_METRES: f32 = 150.0;
 const SYNC_SECONDS: f64 = 3.0;
 /// A full check now and then, in case the game loaded its texts anew.
 const FULL_SECONDS: f64 = 60.0;
@@ -40,6 +45,9 @@ const FOCUS: i32 = 0;
 const AWAY_SECONDS: f64 = 2.0;
 /// Farther away than this a photo no longer shows the place of the news.
 const SCENE_METRES: f32 = 150.0;
+/// How far the player must be from a body for its photo; farther away the
+/// game no longer shows the place properly.
+const EVIDENCE_METRES: std::ops::RangeInclusive<f32> = 10.0..=80.0;
 const RESCAN_SECONDS: f64 = 15.0;
 
 static STOP: AtomicBool = AtomicBool::new(false);
@@ -68,6 +76,7 @@ audacity6_sdk::mod_entry! {
             }
             if let Some(scene) = &mut app.scene {
                 app.camera.stop(scene);
+                app.evidence.stop(scene);
             }
             if let Some(shutter) = &mut app.shutter {
                 shutter.stop();
@@ -85,6 +94,10 @@ struct App {
     crime: Crime,
     room: Newsroom,
     street: u32,
+    /// Where that street was last under the player.
+    street_pos: Vector3,
+    city: &'static str,
+    places: Places,
     street_at: f64,
     logged: HashSet<u32>,
     phone: Phone,
@@ -98,6 +111,10 @@ struct App {
     problem: &'static str,
     photos: bool,
     camera: Camera,
+    /// Photos of crime scenes without the player, kept apart from the others.
+    evidence: Camera,
+    /// The unsolved killing to take a photo of: since when, and where.
+    case: Option<(f64, [f32; 3])>,
     scene: Option<PoliceCam>,
     waiting: Option<f64>,
     calm: Calm,
@@ -150,7 +167,8 @@ impl App {
             .unwrap_or_else(|| PathBuf::from("mods/a6config/news"));
         let config = Config::parse(&load(&dir, "news.txt", NEWS_FILE));
         let (photos, flash) = (config.photos, config.flash);
-        let streets = parse_streets(&load(&dir, "streets.tsv", STREETS_FILE));
+        let mut streets = parse_streets(STREETS_FILE);
+        streets.extend(parse_streets(&load(&dir, "streets.tsv", STREETS_USER)));
         let seed = SystemTime::now().duration_since(UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
         let phone = Phone::new(audacity6_sdk::runtime::game_base());
         let usable = phone.known_build(&Own);
@@ -171,6 +189,9 @@ impl App {
             crime: Crime::default(),
             room,
             street: 0,
+            street_pos: Vector3::default(),
+            city: "",
+            places: Places::new(),
             street_at: f64::NEG_INFINITY,
             logged: HashSet::new(),
             phone,
@@ -184,6 +205,8 @@ impl App {
             problem: "",
             photos: photos && usable && !blown,
             camera: Camera::default(),
+            evidence: Camera::default(),
+            case: None,
             scene: None,
             waiting: None,
             calm: Calm::default(),
@@ -200,19 +223,28 @@ impl App {
         let now = self.start.elapsed().as_secs_f64();
         if now - self.street_at >= 1.0 {
             self.street_at = now;
-            self.street = street_at(me.pos());
+            let pos = me.pos();
+            // The game only knows the street within a few metres of the road.
+            match street_at(pos) {
+                0 if pos.distance_to(self.street_pos) > STREET_METRES => self.street = 0,
+                0 => {}
+                street => (self.street, self.street_pos) = (street, pos),
+            }
+            self.city = self.places.at(pos.x, pos.y);
         }
         let p = me.ped();
         let shooting = ped::is_ped_shooting(p);
+        let clock = (clock::get_clock_hours(), clock::get_clock_minutes());
         let sample = Sample {
             now,
             shooting,
-            seen: self.crime.look(me, now, shooting),
+            seen: self.crime.look(me, now, shooting, clock),
             wanted: player::get_player_wanted_level(p),
             dead: ped::is_ped_dead_or_dying(p, true),
             arrested: player::is_player_being_arrested(p, true),
             street: self.street,
-            clock: (clock::get_clock_hours(), clock::get_clock_minutes()),
+            city: self.city,
+            clock,
         };
         let in_hand = ped::is_ped_running_mobile_phone_task(p, false);
         if in_hand {
@@ -222,6 +254,13 @@ impl App {
         if sample.wanted > 0 {
             self.scene_at = me.pos();
         }
+        if !self.room.needs_evidence() {
+            let open = self.detector.open_case();
+            if open.is_some() && open != self.case {
+                self.evidence.forget();
+            }
+            self.case = open;
+        }
         if self.photos {
             let scene = self.scene.get_or_insert_with(|| PoliceCam::new(me));
             scene.follow(me);
@@ -230,7 +269,18 @@ impl App {
             let news = sample.wanted > 0 || (there && self.room.needs_photo() && !self.camera.has_any(now));
             let aiming = cam::is_aim_cam_active() || player::is_player_free_aiming(player::get_player_index());
             let calm = self.calm.update(now, sample.shooting || aiming || player::is_special_ability_active(p, FOCUS));
-            let taken = self.camera.update(now, news && calm && !sample.dead && !sample.arrested && !busy, scene);
+            let ready = calm && !sample.dead && !sample.arrested && !busy;
+            // One of them at a time: they share the view.
+            let taken = if news {
+                self.evidence.update(now, false, scene);
+                scene.body = None;
+                self.camera.update(now, ready, scene)
+            } else {
+                self.camera.update(now, false, scene);
+                scene.body = self.case.map(|c| self.crime.body(c.1).unwrap_or(c.1));
+                let far = scene.body.map(|b| me.pos().distance_to(Vector3::new(b[0], b[1], b[2])));
+                self.evidence.update(now, ready && far.is_some_and(|f| EVIDENCE_METRES.contains(&f)), scene)
+            };
             if let Some(shutter) = &mut self.shutter {
                 if taken {
                     shutter.fire(now);
@@ -241,14 +291,20 @@ impl App {
         if let Some(e) = self.detector.update(sample) {
             let f = &e.facts;
             ModLog::info(&format!(
-                "{:?}: {} stars, {:.0} s, {} shots, {} hit, {} officers, {} bystanders, {:.0} m/s, {} cars, drunk {}, street 0x{:08X}",
-                e.kind, e.stars, f.seconds, f.shots, f.hit, f.officers, f.bystanders, f.top_speed, f.cars.len(), f.drunk, e.street
+                "{:?}: {} stars, {} killed, {:.0} s, {} shots, {} hit, {} officers, {} bystanders, {:.0} m/s, {} cars, drunk {}, street 0x{:08X} in {:?}",
+                e.kind, e.stars, f.killed, f.seconds, f.shots, f.hit, f.officers, f.bystanders, f.top_speed, f.cars.len(), f.drunk, e.street, e.city
             ));
+            if let Some(r) = f.ride {
+                let name = self.room.car(r.model).unwrap_or("unknown");
+                ModLog::info(&format!("car: {name} (0x{:016X}), {} shots from it, stolen {}, jacked {}", r.model, f.shots_from_car, r.stolen, r.jacked));
+            }
             if e.street != 0 && !self.room.knows(e.street) && self.logged.insert(e.street) {
                 let c = me.pos();
                 ModLog::info(&format!("unknown street 0x{:08X} near {:.0}, {:.0}", e.street, c.x, c.y));
             }
-            self.room.report(e, now, self.camera.hand_out(now));
+            let camera = if e.kind == Kind::Unsolved { &mut self.evidence } else { &mut self.camera };
+            let photo = camera.hand_out(now);
+            self.room.report(e, now, photo);
         }
         if self.usable {
             self.update_phone(now, busy);
@@ -269,7 +325,8 @@ impl App {
         if busy || now < self.sync_at || (self.live.is_empty() && !due) {
             return;
         }
-        if due && self.photos && self.room.needs_photo() && !self.camera.has_any(now) {
+        let lacking = self.room.needs_photo() && !self.camera.has_any(now) || self.room.needs_evidence() && !self.evidence.has_any(now);
+        if due && self.photos && lacking {
             if now - *self.waiting.get_or_insert(now) < PHOTO_SECONDS {
                 return;
             }
@@ -284,7 +341,7 @@ impl App {
         let began = Instant::now();
         let mut fresh = false;
         while let Some(a) = self.room.publish_due(now).cloned() {
-            let a = Article { photo: a.photo.clone().or_else(|| self.camera.any(now)), ..a };
+            let a = Article { photo: a.photo.clone().or_else(|| if a.faceless { self.evidence.hand_out(now) } else { self.camera.any(now) }), ..a };
             fresh = true;
             let picture = self.develop(&a, now);
             let live = self.compose(&a, delivered, picture);

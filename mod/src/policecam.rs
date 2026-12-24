@@ -1,6 +1,7 @@
 use crate::camera::Scene;
+use crate::people;
 use crate::photo::{self, Photo};
-use audacity6_sdk::natives::{cam, entity, itemset, misc, ped, shapetest};
+use audacity6_sdk::natives::{cam, entity, ped, shapetest};
 use audacity6_sdk::prelude::*;
 use audacity6_sdk::types::joaat;
 use audacity6_sdk::ModLog;
@@ -15,7 +16,12 @@ const AHEAD: f32 = 0.6;
 const SKY_CENTRE: f32 = 100.0;
 const SKY_RADIUS: f32 = 90.0;
 const SKY_LOWEST: f32 = 15.0;
-const MAX_PEDS: i32 = 256;
+
+/// The player is out of a picture this many degrees off its middle.
+const OUT_OF_VIEW: f32 = 60.0;
+
+/// Metres that a picture of a body shows from edge to edge.
+const BODY_FRAME: f32 = 5.0;
 
 const WALL_HEIGHT: f32 = 3.5;
 const WALL_LOWEST: f32 = 1.5;
@@ -42,6 +48,8 @@ struct View {
 /// Sees the player as the police, a helicopter or a security camera would.
 pub struct PoliceCam {
     me: Player,
+    /// A crime scene to show instead of the player, who must not be seen.
+    pub body: Option<[f32; 3]>,
     camera: Option<i32>,
     /// The last reason in the log; the same one again is not worth a line.
     noted: std::cell::RefCell<String>,
@@ -86,26 +94,6 @@ fn clear(from: [f32; 3], to: [f32; 3], ignore: Ped) -> bool {
     probe(from, to, ignore) == Some(None)
 }
 
-pub fn peds_near(centre: Vector3, radius: f32, dead: bool) -> Vec<Ped> {
-    let mut out: Vec<Ped> = Vec::new();
-    // Which kind lists people differs between sources; only people are kept.
-    for kind in [1, 3] {
-        let set = itemset::create_itemset(true);
-        if set == 0 {
-            continue;
-        }
-        entity::_get_entities_near_point(centre, radius, set, kind);
-        for i in 0..itemset::get_itemset_size(set).min(MAX_PEDS) {
-            let p = misc::_get_ped_from_indexed_item(itemset::get_indexed_item_in_itemset(i, set));
-            if p.is_valid() && entity::is_entity_a_ped(p) && (dead || !ped::is_ped_dead_or_dying(p, true)) && !out.contains(&p) {
-                out.push(p);
-            }
-        }
-        itemset::destroy_itemset(set);
-    }
-    out
-}
-
 /// Degrees that show some 25 m around the player.
 fn zoom(far: f32) -> f32 {
     (2.0 * (12.5 / far).atan().to_degrees()).clamp(8.0, 50.0)
@@ -142,17 +130,28 @@ fn choose(last: &str, views: [&dyn Fn() -> Option<View>; 3]) -> Option<View> {
 
 impl PoliceCam {
     pub fn new(me: Player) -> Self {
-        Self { me, camera: None, noted: Default::default(), view: "" }
+        Self { me, body: None, camera: None, noted: Default::default(), view: "" }
     }
 
     pub fn follow(&mut self, me: Player) {
         self.me = me;
     }
 
+    fn target(&self) -> [f32; 3] {
+        self.body.unwrap_or_else(|| xyz(self.me.pos()))
+    }
+
+    /// Whether a picture from there would give the player away.
+    fn tells(&self, from: [f32; 3]) -> bool {
+        let Some(body) = self.body else { return false };
+        let me = xyz(self.me.pos());
+        angle(from, body, me) < OUT_OF_VIEW && !matches!(probe(from, me, self.me.ped()), Some(Some(_)))
+    }
+
     fn helicopter(&self) -> Option<View> {
         let target = xyz(self.me.pos());
         let centre = vec([target[0], target[1], target[2] + SKY_CENTRE]);
-        let crew = peds_near(centre, SKY_RADIUS, false).into_iter().find(|&p| {
+        let crew = people::near(self.me.ped(), centre, SKY_RADIUS, false).into_iter().find(|&p| {
             entity::get_entity_coords(p, true).z - target[2] > SKY_LOWEST
                 && ped::is_ped_in_any_vehicle(p, false, false, false)
                 && is_law(p)
@@ -169,7 +168,7 @@ impl PoliceCam {
     /// buildings and cannot be asked for.
     fn security_camera(&self) -> Option<View> {
         let me = self.me.ped();
-        let target = xyz(self.me.pos());
+        let target = self.target();
         let up = |h: f32| [target[0], target[1], target[2] + h];
         let height = match probe(up(0.8), up(WALL_HEIGHT + 0.5), me)? {
             None => WALL_HEIGHT,
@@ -185,7 +184,7 @@ impl PoliceCam {
             let (at, normal) = probe(start, [start[0] + c * reach, start[1] + s * reach, start[2]], me)??;
             Some((distance(start, at), at, normal))
         });
-        let from = best_wall(hits).into_iter().find(|&from| clear(from, up(0.5), me))?;
+        let from = best_wall(hits).into_iter().find(|&from| clear(from, up(0.5), me) && !self.tells(from))?;
         Some(View { from, fov: 65.0, name: "security camera" })
     }
 
@@ -194,8 +193,8 @@ impl PoliceCam {
         let me = self.me.ped();
         let target = self.me.pos();
         let mut best: Option<(f32, View)> = None;
-        for cop in peds_near(target, REACH, false) {
-            if cop == me || !is_law(cop) {
+        for cop in people::near(me, target, REACH, false) {
+            if !is_law(cop) {
                 continue;
             }
             let at = entity::get_entity_coords(cop, true);
@@ -223,20 +222,25 @@ impl PoliceCam {
     }
 
     fn place(&self) -> Option<View> {
+        if self.body.is_some() {
+            let view = self.security_camera().or_else(|| self.witness())?;
+            let far = distance(view.from, self.target());
+            return Some(View { fov: (2.0 * (BODY_FRAME / 2.0 / far).atan().to_degrees()).clamp(12.0, 50.0), ..view });
+        }
         choose(self.view, [&|| self.helicopter(), &|| self.officer(), &|| self.security_camera()]).or_else(|| self.witness())
     }
 
     /// Someone with a phone nearby: works wherever there is a free line.
     fn witness(&self) -> Option<View> {
         let me = self.me.ped();
-        let target = xyz(self.me.pos());
+        let target = self.target();
         let eye = [target[0], target[1], target[2] + 0.4];
         let ahead = entity::get_entity_forward_vector(me);
         for high in WITNESS_HIGH {
             for far in WITNESS_FAR {
                 for side in WITNESS_SIDE {
                     let from = beside(target, [ahead.x, ahead.y], side, far, high);
-                    if !matches!(probe(eye, from, me), Some(Some(_))) {
+                    if !matches!(probe(eye, from, me), Some(Some(_))) && !self.tells(from) {
                         return Some(View { from, fov: 55.0, name: "witness" });
                     }
                 }
@@ -244,6 +248,12 @@ impl PoliceCam {
         }
         None
     }
+}
+
+/// Degrees between two things seen from `from`.
+fn angle(from: [f32; 3], a: [f32; 3], b: [f32; 3]) -> f32 {
+    let dot: f32 = (0..3).map(|i| (a[i] - from[i]) * (b[i] - from[i])).sum();
+    (dot / (distance(a, from) * distance(b, from)).max(0.01)).clamp(-1.0, 1.0).acos().to_degrees()
 }
 
 /// Pitch and heading in radians, the game's unit on this build.
@@ -266,7 +276,7 @@ impl Scene for PoliceCam {
             self.note("the game made no camera");
             return false;
         }
-        let (pitch, heading) = aim(view.from, xyz(self.me.pos()));
+        let (pitch, heading) = aim(view.from, self.target());
         cam::set_cam_coord(camera, vec(view.from), false);
         cam::set_cam_rot(camera, Vector3::new(pitch, 0.0, heading), 2, false);
         cam::set_cam_fov(camera, view.fov);
@@ -275,8 +285,9 @@ impl Scene for PoliceCam {
         self.camera = Some(camera);
         self.view = view.name;
         self.noted.take();
-        let far = distance(view.from, xyz(self.me.pos()));
-        ModLog::info(&format!("photo: {} from {far:.0} m", view.name));
+        let far = distance(view.from, self.target());
+        let what = if self.body.is_some() { "crime scene, " } else { "" };
+        ModLog::info(&format!("photo: {what}{} from {far:.0} m", view.name));
         true
     }
 
@@ -335,6 +346,13 @@ mod tests {
     fn the_helicopter_zooms_in_with_distance() {
         assert!(zoom(100.0) < zoom(50.0));
         assert_eq!((zoom(5.0), zoom(900.0)), (50.0, 8.0));
+    }
+
+    #[test]
+    fn what_is_beside_or_behind_the_camera_is_out_of_the_picture() {
+        let off = |b| angle([0.0; 3], [0.0, 5.0, 0.0], b);
+        assert!(off([1.0, 9.0, 0.0]) < OUT_OF_VIEW);
+        assert!(off([9.0, 0.0, 0.0]) > OUT_OF_VIEW && off([0.0, -9.0, 0.0]) > OUT_OF_VIEW);
     }
 
     #[test]

@@ -18,23 +18,27 @@
 
 ---
 
-**Leonida News is a single-player mod for GTA VI on PC that makes the news react to what you do.** Normally the News app on your in-game phone ignores your crimes. With this mod, a police chase or shootout ends up in the news: a short while later you can open the app and read an article about it, with a photo taken at the scene.
+**Leonida News is a single-player mod for GTA VI on PC that makes the news react to what you do.** Normally the News app on your in-game phone ignores your crimes. With this mod, a police chase, a shootout or an unsolved killing ends up in the news: a short while later you can open the app and read an article about it, with a photo taken at the scene.
 
 **How it works in the game:**
 
 1. You get into trouble with the police.
 2. During the chase the mod takes photos, for example from a police bodycam, a helicopter or a security camera.
 3. You get away, get arrested or die.
-4. About 15 to 30 seconds later the article is in the News app. It mentions what really happened, such as the shots fired, your escape or the time.
+4. About 15 to 30 seconds later the article is in the News app. It mentions what really happened, such as the street, the car you drove, the shots fired or the time.
+
+No police after you? If somebody was killed, the news still reports it about a minute later, as a case without a suspect.
 
 It uses the game's own News app: no overlay and no replacement phone.
 
 **What you get:**
 
 - **One article per chase**, once you got away, were arrested or died.
-- **21 scenarios**: drunk, pedestrians hit, stolen emergency vehicle, escape by parachute, by water or on foot, high speed, five stars and more.
-- **Plenty of nonsense**: more than 120 articles with random animals, snacks, witnesses and culprits. Around 40 % are plain absurd, and you can change that.
-- **Photos of the scene** from police bodycams, dashcams, helicopters, security cameras or a witness, taken in the game while you are wanted.
+- **More than 25 scenarios**: shots from a car, killed officers, attacks, drunk, pedestrians hit, stolen emergency vehicle, escape by parachute, by water or on foot, high speed, five stars and more.
+- **Unsolved killings**: the police do not know it was you, so the photo shows the crime scene and not you.
+- **Real places and cars**: street, city or county, and the make and model of your car. The owner of a stolen car gives a made-up interview.
+- **Some nonsense**: random animals, snacks, witnesses and culprits. Around 15 % of the articles are plain absurd, never when somebody was hurt, and you can change that.
+- **Photos of the scene** from police bodycams, dashcams, helicopters, security cameras or a witness, taken in the game.
 
 > *Conspiracy Forum: Chase Was Staged by the Weather*
 > Users of an online forum are certain the latest police operation never happened. Proof: a blurry picture of a swarm of bees.
@@ -77,7 +81,7 @@ To uninstall, delete `mods\a6\news` and `mods\a6config\news`.
 | Setting | Default | Meaning |
 |---|---|---|
 | `delay_min`, `delay_max` | `15`, `30` | Seconds until the article appears |
-| `weird` | `40` | Percent of absurd articles, `0` to `100` |
+| `weird` | `15` | Percent of absurd articles, `0` to `100` |
 | `photos` | `on` | Photos of the scene |
 | `flash` | `on` | Camera click and white flash |
 
@@ -97,7 +101,7 @@ an alligator
 
 `Title | Text`, with `~n~~n~` for a new paragraph. `[pool.x]` holds random words for `{x}`; `{x2}` is a second, different one. The top of the file lists everything else.
 
-Street names go into `streets.tsv`. The game only gives the mod a number for each street; numbers without a name are listed in `mods\AudacityHook.log`.
+The streets of the game are built in. To add or rename one, use `streets.tsv`. The game only gives the mod a number for each street; numbers without a name are listed in `mods\AudacityHook.log`.
 
 ## Good to know
 
